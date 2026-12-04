@@ -126,7 +126,9 @@ def _aggregate_region(  # noqa: C901
             raise ValueError(
                 "Using multiple variables and weights in one operation not supported."
             )
-        subregions = subregions or df._all_other_regions(region, [variable, weight])
+        subregions = subregions or df._all_other_regions(
+            region, to_list(variable) + [weight]
+        )
 
     if not len(subregions):
         logger.warning(
