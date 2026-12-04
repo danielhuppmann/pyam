@@ -379,6 +379,19 @@ def test_aggregate_region_with_weights_inconsistent_index(
     assert caplog.records[idx].levelname == "WARNING"
 
 
+def test_aggregate_region_with_weights_multiple_vars(simple_df):
+
+    v = "Price|Carbon"
+    v2 = "Price|Carbon|Industry"
+    w = "Emissions|CO2"
+
+    simple_df = simple_df.append(simple_df.multiply(v, 2, v2, ignore_units="USD/tCO2"))
+    simple_df.aggregate_region([v, v2], weight=w)
+
+    # inconistent data between v and v2
+    # .filter(region="reg_b", year=2005, keep=False)
+
+
 def test_aggregate_region_with_weights_raises(simple_df):
     # carbon price shouldn't be summed but be weighted by emissions
     v = "Price|Carbon"
@@ -395,14 +408,6 @@ def test_aggregate_region_with_weights_raises(simple_df):
     # dropping negative weights can only be used with weight
     with pytest.raises(ValueError):
         simple_df.aggregate_region(v, drop_negative_weights=False)
-
-    # using multiple variables and a weight is not supported
-    match = "Using multiple variables and weights in one operation not supported."
-    with pytest.raises(ValueError, match=match):
-        simple_df.aggregate_region(
-            variable=["Price|Carbon", "Price|Carbon|Industry"],
-            weight="Emissions|CO2",
-        )
 
 
 @pytest.mark.parametrize("variable, append", (("Primary Energy", "foo"), (False, True)))
